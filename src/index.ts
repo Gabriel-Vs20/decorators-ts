@@ -141,3 +141,89 @@ class ID{
 
 const newItem = new ID('1')
 console.log(newItem)
+
+// EXEMPLO REAL COM CLASS DECORATOR
+function createDate(created: Function){
+    created.prototype.createdAt = new Date();
+}
+
+@createDate
+class Book{
+    id
+    date? :Date
+
+    constructor (id:number, date: Date){
+        this.id = id
+        this.date = date
+    }
+}
+const dateTes = new Date(2026, 6, 21)
+
+const newBook = new Book(1, dateTes);
+console.log(newBook)
+
+//EXEMPLO REAL METHOD DECORATOR
+
+function checkIfUserPost(){
+    return function(targt: Object, key: string | Symbol, descriptor: PropertyDescriptor){
+        const childFunction = descriptor.value;
+        descriptor.value = function(...args: any[]){
+            if(args[1] == true){
+                console.log ("Usuario já postou")
+                return null
+            }else{
+                return childFunction.apply(this, args)
+            }
+        }
+        return descriptor
+    
+    }
+}
+
+class Post{
+    alredPost = false
+    @checkIfUserPost()
+    post(content: string, alredPost: boolean){
+        this.alredPost = true
+        console.log (`Post do usuário ${content}`)
+    }
+}
+
+const newPost = new Post();
+
+newPost.post("Teste", true)
+
+// EXEMPLO REAL PROPERTY DECORATOR
+
+function Max(limit: number){
+    return function (target: Object, propertyKey: string){
+        let value:string
+        const getter = function(){
+            return value;
+        }
+        const setter = function(newVal: string){
+            if(newVal.length > limit){
+                console.log("Erro")
+                return null;
+                
+            }else{
+                value = newVal;
+            }
+        }
+        Object.defineProperty(target, propertyKey, {
+            get: getter,
+            set: setter
+        });
+    }
+}
+
+class Admin{
+    @Max(5)
+    username
+
+    constructor(username: string){
+        this.username = username
+    }
+}
+
+const userName = new Admin("Gabriel");
